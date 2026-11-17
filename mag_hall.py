@@ -50,7 +50,7 @@ class rmag:
         self.mx=mx
         self.my=my
         self.mz=mz
-        self.sag=sag
+        self.sag=tuple(sag)
         self.M=M
 
     def change_coor(self,xp,yp,zp):
@@ -213,6 +213,24 @@ class rmag:
         j0_2, jc_2 = _angular_integrals(A2, B)
         integrand = R * (Rp * (j0_2 - j0_1) - R * (jc_2 - jc_1))
         return float(-integrand.sum() * dr * self.M * MU0 * 1e4 / (4 * np.pi))
+
+class rhall:
+    '''
+    hx,hy,hz,sag[],maxb/G
+    '''
+    def __init__(self,x,y,z,sag,maxb=1000):
+        self.hx = x
+        self.hy = y
+        self.hz = z
+        self.sag = tuple(sag)
+        self.maxb = maxb
+
+def myread(Hall,Mag):
+    num = Mag.printb(Hall.hx,Hall.hy,Hall.hz,Hall.sag)
+    if abs(num)>Hall.maxb:
+        print("Bigger than Hall.max(B /G)!")
+        return 
+    return num
 
 if __name__ == "__main__":
     mag=rmag(3,1,1e6,0,0,0,[0,0,1])

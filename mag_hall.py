@@ -42,7 +42,7 @@ class rmag:
     rcalc_bz(Rp,Zp)
     rcalc_br(Rp,Zp)
     change_coor(x,y,z)->r,Z
-    printb(x,y,z,[qx,qy,qz])->B /T
+    printb(x,y,z,[qx,qy,qz])->B /G
     '''
     def __init__(self,a,H,M,mx,my,mz,sag):
         self.a=a
@@ -52,6 +52,51 @@ class rmag:
         self.mz=mz
         self.sag=sag
         self.M=M
+
+    def change_coor(self,xp,yp,zp):
+        pmx = self.mx-xp
+        pmy = self.my-yp
+        pmz = self.mz-zp
+
+        sag_f = (self.sag[0]**2 + self.sag[1]**2 + self.sag[2]**2)**0.5
+        pm_f = (pmx**2 + pmy**2 + pmz**2)**0.5
+
+        dot_pmsag = (pmx*self.sag[0])+(pmy*self.sag[1])+(pmz*self.sag[2])
+        cosxita = - (dot_pmsag)/(sag_f*pm_f)
+        
+        Zp = cosxita*pm_f
+        Rp = (1-cosxita**2)**0.5 * pm_f
+
+        hat_zb = [self.sag[0]/sag_f,self.sag[1]/sag_f,self.sag[2]/sag_f]
+
+        k = -dot_pmsag/(sag_f**2)
+        sag_1 = [k*self.sag[0],k*self.sag[1],k*self.sag[2]]
+        r_1 = [sag_1[0]+pmx,sag_1[1]+pmy,sag_1[2]+pmz]
+        r_1 = [r_1[0]*(-1),r_1[1]*(-1),r_1[2]*(-1)]
+        r_1f = (r_1[0]**2+r_1[1]**2+r_1[2]**2)**0.5
+        if r_1f ==0:
+            hat_rb = [0.3,0.3,0.3]
+        else :
+            hat_rb = [r_1[0]/r_1f,r_1[1]/r_1f,r_1[2]/r_1f]
+
+        return Rp,Zp,hat_zb,hat_rb
+
+    def printb(self,x,y,z,hsag):
+        """Return the signed magnetic-field component along hsag, in gauss."""
+        Rp,Zp, hat_zb, hat_rb = self.change_coor(x,y,z)
+        Br = self.rcalc_br(Rp,Zp)
+        Bz = self.rcalc_bz(Rp,Zp)
+
+        Br_1 = [hat_rb[0]*Br,hat_rb[1]*Br,hat_rb[2]*Br]
+        Bz_1 = [hat_zb[0]*Bz,hat_zb[1]*Bz,hat_zb[2]*Bz]
+        B = [Br_1[0]+Bz_1[0],Br_1[1]+Bz_1[1],Br_1[2]+Bz_1[2]]
+
+        hsag_f = (hsag[0]**2+hsag[1]**2+hsag[2]**2)**0.5
+        hat_hsag = [hsag[0]/hsag_f,hsag[1]/hsag_f,hsag[2]/hsag_f]
+        B = B[0]*hat_hsag[0]+B[1]*hat_hsag[1]+B[2]*hat_hsag[2]
+        return B
+
+
 
     def _midpoint_fields(self, Rp, Zp, step_r, step_alpha):
         n_r = max(1, int(np.ceil(self.a / step_r)))
@@ -106,7 +151,7 @@ class rmag:
         -------
         float
             B_Z，单位 G。磁化强度 self.M 使用 A/m；结果按 SI 公式乘 μ0，
-            再用 1 T = 10^4 G 转换。函数当前不计算温度效应；若需要温度
+            再乘 10^4 转换为高斯。函数当前不计算温度效应；若需要温度
             修正，可由调用方按 M(T) 更新 self.M 后再计算。
         
         原理：
@@ -143,7 +188,7 @@ class rmag:
 
         Rp、Zp、self.a 和 self.H 的单位均为 mm；step_r 的单位为 mm，
         step_alpha 的单位为 rad（仅端面圆盘范围内的数值回退使用）。磁化强度 self.M
-        使用 A/m；结果按 SI 公式乘 μ0，再用 1 T = 10^4 G 转换。函数当前
+        使用 A/m；结果按 SI 公式乘 μ0，再乘 10^4 转换为高斯。函数当前
         不计算温度效应；若需要温度修正，可由调用方按 M(T) 更新 self.M。
 
         上下端面对径向分量的贡献符号相反，因此 Zp=0 时两项抵消。
@@ -171,5 +216,5 @@ class rmag:
 
 if __name__ == "__main__":
     mag=rmag(3,1,1e6,0,0,0,[0,0,1])
-    for i in range(1,20,1):
-        print(i,mag.rcalc_bz(i,0),mag.rcalc_br(i,0))
+    for i in range(-7,7,1):
+        print(i,mag.printb(i,(49-i**2)**0.5,1,[0,1,-1]))

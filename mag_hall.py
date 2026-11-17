@@ -1,8 +1,39 @@
 import numpy as np
 import csv
 from pathlib import Path
+from scipy.special import ellipe, ellipk
 
 MU0 = 4.0 * np.pi * 1e-7
+
+
+def _angular_integrals(A, B):
+    """Return integrals of (A-B*cos(alpha))**(-3/2), with and without cos(alpha)."""
+    j0 = np.empty_like(A)
+    jcos = np.empty_like(A)
+    small = np.abs(B) < 1e-4 * A
+
+    ratio = B[small] / A[small]
+    inv_a32 = A[small] ** -1.5
+    j0[small] = (
+        2 * np.pi * inv_a32
+        * (1 + 15 * ratio**2 / 16 + 945 * ratio**4 / 1024)
+    )
+    jcos[small] = np.pi * inv_a32 * (
+        1.5 * ratio + 105 * ratio**3 / 64
+    )
+
+    regular = ~small
+    a = A[regular]
+    b = B[regular]
+    parameter = 2 * b / (a + b)
+    j0[regular] = (
+        4 * ellipe(parameter) / ((a - b) * np.sqrt(a + b))
+    )
+    jcos[regular] = (
+        a * j0[regular] - 4 * ellipk(parameter) / np.sqrt(a + b)
+    ) / b
+    return j0, jcos
+
 
 class rmag:
     '''
@@ -22,6 +53,35 @@ class rmag:
         self.sag=sag
         self.M=M
 
+    def _midpoint_fields(self, Rp, Zp, step_r, step_alpha):
+        n_r = max(1, int(np.ceil(self.a / step_r)))
+        dr = self.a / n_r
+        R = (np.arange(n_r) + 0.5) * dr
+
+        n_a = max(1, int(np.ceil(2.0 * np.pi / step_alpha)))
+        d_alpha = 2.0 * np.pi / n_a
+        alpha = (np.arange(n_a) + 0.5) * d_alpha
+
+        R2d, A2d = np.meshgrid(R, alpha, indexing="ij")
+        cos_a = np.cos(A2d)
+        base = R2d**2 + Rp**2 - 2.0 * R2d * Rp * cos_a
+        dz1 = self.H / 2.0 - Zp
+        dz2 = self.H / 2.0 + Zp
+        den1 = base + dz1**2
+        den2 = base + dz2**2
+
+        bz_integrand = R2d * (dz1 / den1**1.5 + dz2 / den2**1.5)
+        br_integrand = (
+            R2d * (Rp - R2d * cos_a)
+            * (1.0 / den2**1.5 - 1.0 / den1**1.5)
+        )
+        scale = -self.M * MU0 * 1e4 / (4 * np.pi)
+        factor = dr * d_alpha
+        return (
+            float(scale * bz_integrand.sum() * factor),
+            float(scale * br_integrand.sum() * factor),
+        )
+
     def rcalc_bz(self,Rp, Zp,step_r=0.01, step_alpha=0.01):
         """
         数值计算式 (4) 中的轴向磁场 B_Z，返回高斯（G）。
@@ -39,7 +99,8 @@ class rmag:
         step_r : float, 可选
             R 方向的积分步长，单位 mm，默认 0.01。
         step_alpha : float, 可选
-            α 方向的积分步长，单位 rad，默认 0.01。
+            α 方向的积分步长，单位 rad，默认 0.01。通常角向积分由椭圆积分
+            解析计算；仅在场点位于端面圆盘范围内时用于数值回退。
 
         返回
         -------
@@ -60,46 +121,32 @@ class rmag:
         if step_r <= 0 or step_alpha <= 0:
             raise ValueError("积分步长 step_r 和 step_alpha 必须大于 0")
 
-        # ---- R 方向网格（中点）----
         n_r = max(1, int(np.ceil(self.a / step_r)))
-        dr = self.a / n_r                      # 实际步长，保证正好覆盖 [0, self.a]
+        dr = self.a / n_r
         R = (np.arange(n_r) + 0.5) * dr
-
-        # ---- α 方向网格（中点）----
-        n_a = max(1, int(np.ceil(2.0 * np.pi / step_alpha)))
-        d_alpha = 2.0 * np.pi / n_a       # 实际步长，保证正好覆盖 [0, 2π]
-        alpha = (np.arange(n_a) + 0.5) * d_alpha
-
-        # 网格化，便于一次性向量化计算
-        R2d, A2d = np.meshgrid(R, alpha, indexing="ij")
-        cos_a = np.cos(A2d)
-        two_R_Rp_cos = 2.0 * R2d * Rp * cos_a
-        base = R2d ** 2 + Rp ** 2 - two_R_Rp_cos
-
-        # 上下两个端面各贡献一项
         dz1 = self.H / 2.0 - Zp
         dz2 = self.H / 2.0 + Zp
+        if (dz1 == 0 or dz2 == 0) and 0 <= Rp <= self.a:
+            return self._midpoint_fields(Rp, Zp, step_r, step_alpha)[0]
 
-        den1 = base + dz1 ** 2
-        den2 = base + dz2 ** 2
-
-        integrand = R2d * (dz1 / den1 ** 1.5 + dz2 / den2 ** 1.5)
-
-        return float(
-            -integrand.sum() * dr * d_alpha * self.M / (4 * np.pi) * MU0 * 1e4
-        )
+        B = 2.0 * R * Rp
+        A1 = R**2 + Rp**2 + dz1**2
+        A2 = R**2 + Rp**2 + dz2**2
+        j0_1, _ = _angular_integrals(A1, B)
+        j0_2, _ = _angular_integrals(A2, B)
+        integrand = R * (dz1 * j0_1 + dz2 * j0_2)
+        return float(-integrand.sum() * dr * self.M * MU0 * 1e4 / (4 * np.pi))
 
     def rcalc_br(self, Rp, Zp, step_r=0.01, step_alpha=0.01):
         """
         数值计算式 (3) 中的径向磁场 B_R，返回高斯（G）。
 
         Rp、Zp、self.a 和 self.H 的单位均为 mm；step_r 的单位为 mm，
-        step_alpha 的单位为 rad。磁化强度 self.M 使用 A/m；结果按 SI
-        公式乘 μ0，再用 1 T = 10^4 G 转换。函数当前不计算温度效应；若
-        需要温度修正，可由调用方按 M(T) 更新 self.M 后再计算。
+        step_alpha 的单位为 rad（仅端面圆盘范围内的数值回退使用）。磁化强度 self.M
+        使用 A/m；结果按 SI 公式乘 μ0，再用 1 T = 10^4 G 转换。函数当前
+        不计算温度效应；若需要温度修正，可由调用方按 M(T) 更新 self.M。
 
-        上下端面的磁荷符号相反，故径向项相减。若式 (3) 图中两项为相加，
-        则该符号与 Zp=0 时的镜面对称性不符。
+        上下端面对径向分量的贡献符号相反，因此 Zp=0 时两项抵消。
         """
         if self.a <= 0 or self.H <= 0:
             raise ValueError("磁铁半径 self.a 和高度 self.H 必须大于 0")
@@ -109,25 +156,18 @@ class rmag:
         n_r = max(1, int(np.ceil(self.a / step_r)))
         dr = self.a / n_r
         R = (np.arange(n_r) + 0.5) * dr
-
-        n_a = max(1, int(np.ceil(2.0 * np.pi / step_alpha)))
-        d_alpha = 2.0 * np.pi / n_a
-        alpha = (np.arange(n_a) + 0.5) * d_alpha
-
-        R2d, A2d = np.meshgrid(R, alpha, indexing="ij")
-        cos_a = np.cos(A2d)
-        base = R2d**2 + Rp**2 - 2.0 * R2d * Rp * cos_a
-
         dz1 = self.H / 2.0 - Zp
         dz2 = self.H / 2.0 + Zp
-        den1 = (base + dz1**2) ** 1.5
-        den2 = (base + dz2**2) ** 1.5
+        if (dz1 == 0 or dz2 == 0) and 0 <= Rp <= self.a:
+            return self._midpoint_fields(Rp, Zp, step_r, step_alpha)[1]
 
-        integrand = R2d * (Rp - R2d * cos_a) * (1.0 / den2 - 1.0 / den1)
-
-        return float(
-            -integrand.sum() * dr * d_alpha * self.M / (4 * np.pi) * MU0 * 1e4
-        )
+        B = 2.0 * R * Rp
+        A1 = R**2 + Rp**2 + dz1**2
+        A2 = R**2 + Rp**2 + dz2**2
+        j0_1, jc_1 = _angular_integrals(A1, B)
+        j0_2, jc_2 = _angular_integrals(A2, B)
+        integrand = R * (Rp * (j0_2 - j0_1) - R * (jc_2 - jc_1))
+        return float(-integrand.sum() * dr * self.M * MU0 * 1e4 / (4 * np.pi))
 
 if __name__ == "__main__":
     mag=rmag(3,1,1e6,0,0,0,[0,0,1])

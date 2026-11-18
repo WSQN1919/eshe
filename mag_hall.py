@@ -1,6 +1,4 @@
 import numpy as np
-import csv
-from pathlib import Path
 from scipy.special import ellipe, ellipk
 
 MU0 = 4.0 * np.pi * 1e-7
@@ -45,12 +43,20 @@ class rmag:
     printb(x,y,z,[qx,qy,qz])->B /G
     '''
     def __init__(self,a,H,M,mx,my,mz,sag):
+        if a <= 0 or H <= 0:
+            raise ValueError("磁铁半径和高度必须大于 0")
+        if len(sag) != 3:
+            raise ValueError("磁铁朝向必须是三维向量")
+        sag = tuple(float(value) for value in sag)
+        norm_squared = sum(value * value for value in sag)
+        if not np.isfinite(norm_squared) or norm_squared <= 1e-12:
+            raise ValueError("磁铁朝向不能为零向量")
         self.a=a
         self.H=H
         self.mx=mx
         self.my=my
         self.mz=mz
-        self.sag=tuple(sag)
+        self.sag=sag
         self.M=M
 
     def change_coor(self,xp,yp,zp):
@@ -61,8 +67,18 @@ class rmag:
         sag_f = (self.sag[0]**2 + self.sag[1]**2 + self.sag[2]**2)**0.5
         pm_f = (pmx**2 + pmy**2 + pmz**2)**0.5
 
+        if pm_f == 0:
+            # The observation point coincides with the magnet position.
+            # Both radial coordinate and transverse field direction are zero at this point.
+            return 0.0, 0.0, [
+                self.sag[0] / sag_f,
+                self.sag[1] / sag_f,
+                self.sag[2] / sag_f,
+            ], [0.0, 0.0, 0.0]
+
         dot_pmsag = (pmx*self.sag[0])+(pmy*self.sag[1])+(pmz*self.sag[2])
         cosxita = - (dot_pmsag)/(sag_f*pm_f)
+        cosxita = float(np.clip(cosxita, -1.0, 1.0))
         
         Zp = cosxita*pm_f
         Rp = (1-cosxita**2)**0.5 * pm_f
@@ -83,6 +99,11 @@ class rmag:
 
     def printb(self,x,y,z,hsag):
         """Return the signed magnetic-field component along hsag, in gauss."""
+        if len(hsag) != 3:
+            raise ValueError("霍尔朝向必须是三维向量")
+        hsag_f = (hsag[0]**2+hsag[1]**2+hsag[2]**2)**0.5
+        if hsag_f == 0:
+            raise ValueError("霍尔朝向不能为零向量")
         Rp,Zp, hat_zb, hat_rb = self.change_coor(x,y,z)
         Br = self.rcalc_br(Rp,Zp)
         Bz = self.rcalc_bz(Rp,Zp)
@@ -91,7 +112,6 @@ class rmag:
         Bz_1 = [hat_zb[0]*Bz,hat_zb[1]*Bz,hat_zb[2]*Bz]
         B = [Br_1[0]+Bz_1[0],Br_1[1]+Bz_1[1],Br_1[2]+Bz_1[2]]
 
-        hsag_f = (hsag[0]**2+hsag[1]**2+hsag[2]**2)**0.5
         hat_hsag = [hsag[0]/hsag_f,hsag[1]/hsag_f,hsag[2]/hsag_f]
         B = B[0]*hat_hsag[0]+B[1]*hat_hsag[1]+B[2]*hat_hsag[2]
         return B
@@ -219,10 +239,18 @@ class rhall:
     hx,hy,hz,sag[],maxb/G
     '''
     def __init__(self,x,y,z,sag,maxb=1000):
+        if len(sag) != 3:
+            raise ValueError("霍尔朝向必须是三维向量")
+        sag = tuple(float(value) for value in sag)
+        norm_squared = sum(value * value for value in sag)
+        if not np.isfinite(norm_squared) or norm_squared <= 1e-12:
+            raise ValueError("霍尔朝向不能为零向量")
+        if maxb < 0:
+            raise ValueError("霍尔量程必须大于等于 0")
         self.hx = x
         self.hy = y
         self.hz = z
-        self.sag = tuple(sag)
+        self.sag = sag
         self.maxb = maxb
 
 def myread(Hall,Mag):
@@ -234,5 +262,5 @@ def myread(Hall,Mag):
 
 if __name__ == "__main__":
     mag=rmag(3,1,1e6,0,0,0,[0,0,1])
-    for i in range(-7,7,1):
-        print(i,mag.printb(i,(49-i**2)**0.5,1,[0,1,-1]))
+    for i in range(4,8,1):
+        print(i,mag.printb(i,0,1,[0,1,-1]))

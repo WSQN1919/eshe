@@ -1,92 +1,11 @@
-import mag_hall as mh
+"""Interactive configuration and magnetic-field matrix demo."""
+
 import time
+
 import numpy as np
 import matplotlib.pyplot as plt
-from matplotlib import colors
-import re
 
-class mhma:
-    '''
-    halls:[mh.rhall...]
-    mags:[mh.rmag...]
-
-    disp->read
-    read_mat->read
-    '''
-    def __init__(self,nh,halls,mags,nm=None):
-        self.nh = nh
-        self.halls = halls
-        self.mags = mags
-        self.nm = len(mags) if nm is None else nm
-        if len(mags) != self.nm:
-            raise ValueError("nm must equal the number of magnets")
-        if nh != len(halls):
-            raise ValueError("nh must equal the number of Hall elements")
-        self.initreads_mat()
-
-    def disp(self,i,nxyz,nsag,Add = False):
-        if i < 0 or i >= self.nm:
-            raise IndexError("magnet index out of range")
-        if len(nxyz) != 3:
-            raise ValueError("nxyz must contain mx, my, mz")
-
-        self.mags[i].mx=nxyz[0]
-        self.mags[i].my=nxyz[1]
-        self.mags[i].mz=nxyz[2]
-        self.mags[i].sag=tuple(nsag)
-        for j in range(self.nh):
-            value = mh.myread(self.halls[j], self.mags[i])
-            self.reads[i, j] = np.nan if value is None else value
-        
-        if not Add:
-            return self.reads
-        return self.adder()
-    
-    def initreads_mat(self):
-        # NumPy storage reduces Python-level per-row allocation and enables vectorized summation.
-        self.reads = np.zeros((self.nm, self.nh), dtype=float)
-        for i in range(self.nh):
-            for j in range(self.nm):
-                value = mh.myread(self.halls[i], self.mags[j])
-                self.reads[j, i] = np.nan if value is None else value
-        return self.reads
-
-    def adder(self):
-        # NaNs mark out-of-range samples; only an all-invalid Hall remains invalid.
-        valid_count = np.count_nonzero(~np.isnan(self.reads), axis=0)
-        summed = np.nansum(self.reads, axis=0)
-        return np.where(valid_count == 0, np.nan, summed)
-
-    
-def create_hall_grid(
-    size=7,
-    x_spacing=10.0,
-    y_spacing=10.0,
-    z=0.0,
-    orientation=(0, 0, 1),
-    maxb=1000,
-):
-    if size < 1:
-        raise ValueError("Hall grid size must be at least 1")
-    if size % 2 == 0:
-        raise ValueError("Hall grid size must be odd so (0, 0) remains a center element")
-
-    offset = size // 2
-    halls = []
-    for row in range(size):
-        y = (offset - row) * y_spacing
-        for column in range(size):
-            x = (column - offset) * x_spacing
-            halls.append(mh.rhall(x, y, z, orientation, maxb))
-    return halls
-
-
-def create_magnet_grid(x_spacing=10.0, y_spacing=10.0, z=7.0):
-    mags = []
-    for y in (y_spacing, 0.0, -y_spacing):
-        for x in (-x_spacing, 0.0, x_spacing):
-            mags.append(mh.rmag(3, 1, 1e6, x, y, z, [0, 0, 1]))
-    return mags
+import matrix as builder
 
 
 def prompt_float(prompt, default):
@@ -95,9 +14,13 @@ def prompt_float(prompt, default):
         if not response:
             return default
         try:
-            return float(response)
+            value = float(response)
         except ValueError:
             print("请输入有效数字。")
+            continue
+        if np.isfinite(value):
+            return value
+        print("数值必须为有限值。")
 
 
 def prompt_positive_float(prompt, default):
@@ -105,10 +28,18 @@ def prompt_positive_float(prompt, default):
         value = prompt_float(prompt, default)
         if value > 0:
             return value
-        print("间距必须大于 0。")
+        print("数值必须大于 0。")
 
 
-def prompt_odd_integer(prompt, default):
+def prompt_nonnegative_float(prompt, default):
+    while True:
+        value = prompt_float(prompt, default)
+        if value >= 0:
+            return value
+        print("数值必须大于或等于 0。")
+
+
+def prompt_integer(prompt, default, minimum=1, maximum=None, odd=False):
     while True:
         response = input("{} [{}]: ".format(prompt, default)).strip()
         if not response:
@@ -119,11 +50,14 @@ def prompt_odd_integer(prompt, default):
             except ValueError:
                 print("请输入有效整数。")
                 continue
-        if value < 1:
-            print("每边的个数必须大于 0。")
+        if value < minimum:
+            print("数值不能小于 {}。".format(minimum))
             continue
-        if value % 2 == 0:
-            print("每边的个数必须为奇数，以保留中心位置。")
+        if maximum is not None and value > maximum:
+            print("数值不能大于 {}。".format(maximum))
+            continue
+        if odd and value % 2 == 0:
+            print("请输入奇数，以保留中心位置。")
             continue
         return value
 
@@ -134,177 +68,209 @@ def prompt_orientation(prompt, default=(0, 0, 1)):
         response = input("{} [{}]: ".format(prompt, default_text)).strip()
         if not response:
             return tuple(default)
-        # Accept ASCII comma, Chinese comma, semicolon, and whitespace.
-        # Splitting on separators avoids locale/IME comma-format failures.
-        normalized = re.sub(r"[，,;]", " ", response)
-        parts = normalized.split()
+        parts = response.replace("，", " ").replace(",", " ").replace(";", " ").split()
         if len(parts) != 3:
-            print("朝向需要三个数字，例如 0,0,1、0 0 -1 或 0，0，-1。")
+            print("朝向需要三个数字，例如 0,0,1 或 0 0 -1。")
             continue
         try:
             orientation = tuple(float(part) for part in parts)
         except ValueError:
-            print("朝向需要三个有效数字，例如 0,0,1。")
+            print("朝向需要三个有效数字。")
             continue
         norm_squared = sum(value * value for value in orientation)
         if not np.isfinite(norm_squared) or norm_squared <= 1e-12:
-            print("朝向不能为零向量。")
+            print("朝向不能为零向量，且分量必须为有限值。")
             continue
         return orientation
 
 
-class HeatmapWindow:
-    def __init__(self, vmin, vmax, grid_size=7, x_spacing=10.0, y_spacing=10.0):
-        if vmin == vmax:
-            vmin -= 0.5
-            vmax += 0.5
-
-        self.vmin = vmin
-        self.vmax = vmax
-        self.grid_size = grid_size
-        self.x_spacing = x_spacing
-        self.y_spacing = y_spacing
-        self.texts = []
-        plt.ion()
-        self.figure, self.axis = plt.subplots(
-            figsize=(9.0, 7.8),
-            num="Magnetic Hall Distribution",
-        )
-        self.figure.canvas.manager.set_window_title(
-            "Magnetic Hall {} x {} Distribution".format(
-                grid_size,
-                grid_size,
-            )
-        )
-
-        boundaries = np.linspace(vmin, vmax, 17)
-        self.norm = colors.BoundaryNorm(boundaries, 256)
-        self.image = self.axis.imshow(
-            np.zeros((grid_size, grid_size)),
-            cmap="turbo",
-            norm=self.norm,
-            origin="upper",
-            interpolation="nearest",
-            aspect="equal",
-        )
-        offset = grid_size // 2
-        x_positions = [
-            (column - offset) * x_spacing
-            for column in range(grid_size)
+def prompt_type_names(label, default="standard"):
+    while True:
+        response = input(
+            "{}类型名称（逗号分隔）[{}]: ".format(label, default)
+        ).strip()
+        names = [
+            name.strip()
+            for name in response.replace("，", ",").split(",")
         ]
-        y_positions = [
-            (offset - row) * y_spacing
-            for row in range(grid_size)
+        if not response:
+            return [default]
+        if all(names) and len(set(names)) == len(names):
+            return names
+        print("类型名称不能为空且不能重复。")
+
+
+def prompt_magnet_types():
+    types = {}
+    for name in prompt_type_names("磁铁"):
+        print("配置磁铁类型：{}".format(name))
+        types[name] = {
+            "a": prompt_positive_float("半径 / mm", 3.0),
+            "H": prompt_positive_float("高度 / mm", 1.0),
+            "M": prompt_float("磁化强度 / A/m", 1e6),
+            "sag": prompt_orientation("磁化方向（x,y,z）", (0, 0, 1)),
+        }
+    return types
+
+
+def prompt_hall_types():
+    types = {}
+    for name in prompt_type_names("霍尔元件"):
+        print("配置霍尔元件类型：{}".format(name))
+        types[name] = {
+            "sag": prompt_orientation("敏感方向（x,y,z）", (0, 0, 1)),
+            "maxb": prompt_nonnegative_float("量程 / G", 1000.0),
+        }
+    return types
+
+
+def prompt_type_assignments(label, count, type_names):
+    if count < 1:
+        raise ValueError("the number of {} elements must be positive".format(label))
+    if not type_names:
+        raise ValueError("at least one {} type is required".format(label))
+
+    while True:
+        assignments = [None] * count
+        for type_name in type_names:
+            while True:
+                response = input(
+                    "[{}]：输入{}编号（多个编号用空格隔开；无此类型可留空）: ".format(
+                        type_name, label
+                    )
+                ).strip()
+                if not response:
+                    break
+                try:
+                    indices = [int(value) for value in response.split()]
+                except ValueError:
+                    print("请输入以空格分隔的有效整数编号。")
+                    continue
+                if len(indices) != len(set(indices)):
+                    print("同一类型的编号不能重复。")
+                    continue
+                invalid = [index for index in indices if index < 0 or index >= count]
+                if invalid:
+                    print(
+                        "编号超出范围（有效范围：0 至 {}）：{}".format(
+                            count - 1, " ".join(map(str, invalid))
+                        )
+                    )
+                    continue
+                already_assigned = [
+                    index for index in indices if assignments[index] is not None
+                ]
+                if already_assigned:
+                    print(
+                        "这些编号已分配给其他类型：{}".format(
+                            " ".join(map(str, already_assigned))
+                        )
+                    )
+                    continue
+                for index in indices:
+                    assignments[index] = type_name
+                break
+
+        missing = [
+            index for index, type_name in enumerate(assignments)
+            if type_name is None
         ]
-        self.axis.set_xticks(
-            range(grid_size),
-            labels=[str(round(value, 4)) for value in x_positions],
-        )
-        self.axis.set_yticks(
-            range(grid_size),
-            labels=[str(round(value, 4)) for value in y_positions],
-        )
-        self.axis.set_xlabel("Hall x / mm")
-        self.axis.set_ylabel("Hall y / mm")
-        self.axis.set_xticks(np.arange(-0.5, grid_size, 1), minor=True)
-        self.axis.set_yticks(np.arange(-0.5, grid_size, 1), minor=True)
-        self.axis.grid(which="minor", color="white", linewidth=2)
-        self.axis.tick_params(which="minor", bottom=False, left=False)
-
-        if grid_size <= 3:
-            font_size = 14
-        elif grid_size <= 5:
-            font_size = 11
-        elif grid_size <= 7:
-            font_size = 9
-        else:
-            font_size = max(6, int(64 / grid_size))
-        for row in range(grid_size):
-            for column in range(grid_size):
-                text = self.axis.text(
-                    column,
-                    row,
-                    "",
-                    ha="center",
-                    va="center",
-                    fontsize=font_size,
-                    fontweight="bold",
-                    color="white",
-                )
-                self.texts.append(text)
-
-        self.colorbar = self.figure.colorbar(
-            self.image,
-            ax=self.axis,
-            boundaries=boundaries,
-            ticks=boundaries,
-            format="%.1f",
-        )
-        self.colorbar.set_label("Combined field / G")
-        self.figure.tight_layout()
-
-    def update(self, readings, step, position):
-        if len(readings) != self.grid_size * self.grid_size:
-            raise ValueError(
-                "The heatmap requires exactly {} readings".format(
-                    self.grid_size * self.grid_size
-                )
-            )
-
-        grid = np.asarray(
-            [np.nan if value is None else value for value in readings],
-            dtype=float,
-        ).reshape(self.grid_size, self.grid_size)
-        self.image.set_data(grid)
-        for text, value in zip(self.texts, grid.flat):
-            text.set_text("OVER" if np.isnan(value) else f"{value:.4g}")
-
-        self.axis.set_title(
-            "Step {:02d} / 30 | Central magnet mz = {:.2f} mm".format(
-                step, position[2]
+        if not missing:
+            return assignments
+        print(
+            "以下{}编号尚未分配类型：{}。请重新遍历各类型并补齐。".format(
+                label, " ".join(map(str, missing))
             )
         )
-        self.figure.canvas.draw_idle()
-        self.figure.canvas.flush_events()
-
-    def keep_open(self):
-        if not plt.fignum_exists(self.figure.number):
-            return False
-        self.figure.canvas.flush_events()
-        return True
 
 
-if __name__ == '__main__':
-    MAGNET_X_SPACING = prompt_positive_float("磁铁 X 方向间距 / mm", 10.0)
-    MAGNET_Y_SPACING = prompt_positive_float("磁铁 Y 方向间距 / mm", 10.0)
-    HALL_GRID_SIZE = prompt_odd_integer("霍尔元件每边个数", 7)
-    HALL_X_SPACING = prompt_positive_float("X 方向元件间距 / mm", 10.0)
-    HALL_Y_SPACING = prompt_positive_float("Y 方向元件间距 / mm", 10.0)
-    HALL_Z = 0.0
-    HALL_ORIENTATION = prompt_orientation("霍尔朝向（x,y,z），空格间隔", (0, 0, 1))
-    HALL_MAXB = 1000.0
-    mags = create_magnet_grid(
-        x_spacing=MAGNET_X_SPACING,
-        y_spacing=MAGNET_Y_SPACING,
-        z=7.0,
+def initialize_matrix():
+    """Collect configuration and initialize mhma through its three setup stages."""
+    matrix = builder.mhma()
+
+    print("\n[1/3] 定义磁铁和霍尔元件类型")
+    mag_types = prompt_magnet_types()
+    hall_types = prompt_hall_types()
+    matrix.define_types(mag_types, hall_types)
+
+    print("\n[2/3] 设置元件数量和整体几何")
+    magnet_rows = prompt_integer("磁铁阵列行数", 3)
+    magnet_columns = prompt_integer("磁铁阵列列数", 3)
+    magnet_x_spacing = prompt_positive_float("磁铁 X 间距 / mm", 10.0)
+    magnet_y_spacing = prompt_positive_float("磁铁 Y 间距 / mm", 10.0)
+    magnet_z = prompt_float("磁铁 Z 高度 / mm", 7.0)
+    hall_size = prompt_integer("霍尔阵列每边个数", 7, odd=True)
+    hall_x_spacing = prompt_positive_float("霍尔 X 间距 / mm", 10.0)
+    hall_y_spacing = prompt_positive_float("霍尔 Y 间距 / mm", 10.0)
+    hall_z = prompt_float("霍尔元件 Z 高度 / mm", 0.0)
+    magnet_positions = builder.create_grid_positions(
+        magnet_rows,
+        magnet_columns,
+        magnet_x_spacing,
+        magnet_y_spacing,
+        magnet_z,
     )
-
-    Halls = create_hall_grid(
-        size=HALL_GRID_SIZE,
-        x_spacing=HALL_X_SPACING,
-        y_spacing=HALL_Y_SPACING,
-        z=HALL_Z,
-        orientation=HALL_ORIENTATION,
-        maxb=HALL_MAXB,
+    hall_positions = builder.create_grid_positions(
+        hall_size,
+        hall_size,
+        hall_x_spacing,
+        hall_y_spacing,
+        hall_z,
     )
-    test = mhma(len(Halls), Halls, mags)
+    magnet_count, hall_count = matrix.configure_geometry(
+        magnet_positions,
+        hall_positions,
+    )
+    print("已配置 {} 个磁铁、{} 个霍尔元件。".format(magnet_count, hall_count))
+
+    print("\n[3/3] 按编号分配元件类型")
+    magnet_assignments = prompt_type_assignments(
+        "磁铁", magnet_count, list(mag_types)
+    )
+    hall_assignments = prompt_type_assignments(
+        "霍尔元件", hall_count, list(hall_types)
+    )
+    matrix.assign_types(magnet_assignments, hall_assignments)
+    for label, assignments in (
+        ("磁铁", matrix.mag_type_by_index),
+        ("霍尔元件", matrix.hall_type_by_index),
+    ):
+        summary = "; ".join(
+            "{}: {}".format(
+                type_name,
+                ",".join(
+                    str(index)
+                    for index, assigned_type in enumerate(assignments)
+                    if assigned_type == type_name
+                ),
+            )
+            for type_name in dict.fromkeys(assignments)
+        )
+        print("{}类型分配（类型: 编号）：{}".format(label, summary))
+    return matrix, hall_size, hall_x_spacing, hall_y_spacing
+
+
+def run():
+    matrix, hall_size, hall_x_spacing, hall_y_spacing = initialize_matrix()
+    target_index = prompt_integer(
+        "演示中移动的磁铁编号（0 至 {}）".format(matrix.nm - 1),
+        (matrix.nm - 1) // 2,
+        maximum=matrix.nm - 1,
+        minimum=0,
+    )
 
     frames = []
-    for i in range(30):
-        mags[4].mz -= 0.1
-        nxyz = [mags[4].mx,mags[4].my,mags[4].mz]
-        readings = test.disp(4,nxyz,mags[4].sag,Add=True)
-        frames.append((i + 1, nxyz, readings))
+    for step in range(30):
+        magnet = matrix.mags[target_index]
+        magnet.mz -= 0.1
+        position = [magnet.mx, magnet.my, magnet.mz]
+        readings = matrix.disp(
+            target_index,
+            position,
+            magnet.sag,
+            Add=True,
+        )
+        frames.append((step + 1, position, readings))
 
     finite_values = [
         value
@@ -315,18 +281,20 @@ if __name__ == '__main__':
     if not finite_values:
         raise RuntimeError("No finite Hall readings are available")
 
-    window = HeatmapWindow(
+    window = builder.HeatmapWindow(
         min(finite_values),
         max(finite_values),
-        grid_size=HALL_GRID_SIZE,
-        x_spacing=HALL_X_SPACING,
-        y_spacing=HALL_Y_SPACING,
+        grid_size=hall_size,
+        x_spacing=hall_x_spacing,
+        y_spacing=hall_y_spacing,
     )
-
     for step, position, readings in frames:
         if not window.keep_open():
             break
         window.update(readings, step=step, position=position)
         time.sleep(1)
-
     plt.ioff()
+
+
+if __name__ == "__main__":
+    run()

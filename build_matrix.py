@@ -186,12 +186,14 @@ def prompt_type_assignments(label, count, type_names):
 
 def initialize_matrix():
     """Collect configuration and initialize mhma through its three setup stages."""
+    # 创建对象后，下面三个 matrix 方法调用完成初始化。
     matrix = builder.mhma()
 
     print("\n[1/3] 定义磁铁和霍尔元件类型")
     mag_types = prompt_magnet_types()
     hall_types = prompt_hall_types()
-    matrix.define_types(mag_types, hall_types)
+    # 初始化调用 1/3：定义元件类型。
+    matrix.define_types(mag_types, hall_types)      #dic{"name":{"a":,"h":,"M","sag":[,,]},}
 
     print("\n[2/3] 设置元件数量和整体几何")
     magnet_rows = prompt_integer("磁铁阵列行数", 3)
@@ -217,6 +219,7 @@ def initialize_matrix():
         hall_y_spacing,
         hall_z,
     )
+    # 初始化调用 2/3：配置阵列几何。positions = list[(tuple)]
     magnet_count, hall_count = matrix.configure_geometry(
         magnet_positions,
         hall_positions,
@@ -230,6 +233,7 @@ def initialize_matrix():
     hall_assignments = prompt_type_assignments(
         "霍尔元件", hall_count, list(hall_types)
     )
+    # 初始化调用 3/3：分配元件类型。assignments[index] = type
     matrix.assign_types(magnet_assignments, hall_assignments)
     for label, assignments in (
         ("磁铁", matrix.mag_type_by_index),

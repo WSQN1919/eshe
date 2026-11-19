@@ -1,5 +1,6 @@
 """Interactive configuration and magnetic-field matrix demo."""
 
+import re
 import time
 
 import numpy as np
@@ -124,7 +125,40 @@ def prompt_hall_types():
     return types
 
 
-def prompt_type_assignments(label, count, type_names):
+def parse_type_indices(response, count, allow_ranges=False, allow_all=False):
+    indices = []
+    tokens = re.findall(r"\([^)]*\)|\S+", response)
+    for token in tokens:
+        if allow_all and token.lower() == "all":
+            indices.extend(range(count))
+            continue
+        if allow_ranges and token.startswith("("):
+            match = re.fullmatch(
+                r"\(\s*(-?\d+)\s*,\s*(-?\d+)\s*,\s*(-?\d+)\s*\)",
+                token,
+            )
+            if match is None:
+                raise ValueError("范围格式应为 (start,end,step)，end 不包含。")
+            start, end, step = map(int, match.groups())
+            if step == 0:
+                raise ValueError("范围步长不能为 0。")
+            selected = list(range(start, end, step))
+            if not selected:
+                raise ValueError("范围未选中任何编号。")
+            indices.extend(selected)
+            continue
+        try:
+            indices.append(int(token))
+        except ValueError as error:
+            raise ValueError(
+                "请输入空格分隔的整数编号、(start,end,step) 范围或 all。"
+            ) from error
+    return indices
+
+
+def prompt_type_assignments(
+    label, count, type_names, *, allow_ranges=False, allow_all=False
+):
     if count < 1:
         raise ValueError("the number of {} elements must be positive".format(label))
     if not type_names:
@@ -134,17 +168,33 @@ def prompt_type_assignments(label, count, type_names):
         assignments = [None] * count
         for type_name in type_names:
             while True:
+                instructions = "多个编号用空格隔开；无此类型可留空"
+                if allow_ranges:
+                    instructions += "；范围用 (start,end,step)，end 不包含"
+                if allow_all:
+                    instructions += "；all 表示全部编号"
                 response = input(
-                    "[{}]：输入{}编号（多个编号用空格隔开；无此类型可留空）: ".format(
-                        type_name, label
+                    "[{}]：输入{}编号（{}）: ".format(
+                        type_name, label, instructions
                     )
                 ).strip()
                 if not response:
                     break
                 try:
-                    indices = [int(value) for value in response.split()]
-                except ValueError:
-                    print("请输入以空格分隔的有效整数编号。")
+                    if allow_ranges or allow_all:
+                        indices = parse_type_indices(
+                            response,
+                            count,
+                            allow_ranges=allow_ranges,
+                            allow_all=allow_all,
+                        )
+                    else:
+                        indices = [int(value) for value in response.split()]
+                except ValueError as error:
+                    if allow_ranges or allow_all:
+                        print(error)
+                    else:
+                        print("请输入以空格分隔的有效整数编号。")
                     continue
                 if len(indices) != len(set(indices)):
                     print("同一类型的编号不能重复。")
@@ -231,7 +281,11 @@ def initialize_matrix():
         "磁铁", magnet_count, list(mag_types)
     )
     hall_assignments = prompt_type_assignments(
-        "霍尔元件", hall_count, list(hall_types)
+        "霍尔元件",
+        hall_count,
+        list(hall_types),
+        allow_ranges=True,
+        allow_all=True,
     )
     # 初始化调用 3/3：分配元件类型。assignments[index] = type
     matrix.assign_types(magnet_assignments, hall_assignments)

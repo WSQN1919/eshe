@@ -1,0 +1,5 @@
+compression_mm,reaction_N,newton_iterations,load_increment_mm,snes_reason,linear_solver_reason
+0.5,12.558266,4,0.5,2,4
+1,26.566773,4,0.5,2,4
+1.5,42.268624,4,0.5,3,4
+2,59.824198,8,0.5,2,4

@@ -1,0 +1,9 @@
+name: eshe-fenics
+channels:
+  - conda-forge
+dependencies:
+  - python=3.12.16
+  - fenics-dolfinx=0.11.0
+  - pip
+  - pip:
+      - gmsh==4.15.2

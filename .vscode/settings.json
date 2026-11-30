@@ -1,8 +1,4 @@
 {
     "python-envs.defaultEnvManager": "ms-python.python:conda",
-    "python-envs.defaultPackageManager": "ms-python.python:conda",
-    "python.defaultInterpreterPath": "/home/wsqn1919/miniconda3/envs/eshe-fenics/bin/python",
-    "python.analysis.extraPaths": [
-        "/home/wsqn1919/miniconda3/envs/eshe-fenics/lib/python3.12/site-packages"
-    ]
+    "python-envs.defaultPackageManager": "ms-python.python:conda"
 }

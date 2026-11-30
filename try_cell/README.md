@@ -43,6 +43,9 @@ python run_tet.py
 python run_mixed_hex.py
 ```
 
+For the tested software versions and environment setup instructions, see
+[`ENVIRONMENT_AND_TRANSFER.md`](ENVIRONMENT_AND_TRANSFER.md).
+
 Verified with DOLFINx 0.11.0, Basix 0.11.0, and Gmsh 4.15.2. The tetrahedral
 script's current defaults select the sealed-gas P1 model and write
 `gas_p1_refined_run.*`; the mixed script runs the Q1-P0-Q1 Hex8 model and writes

@@ -261,6 +261,6 @@ def myread(Hall,Mag):
     return num
 
 if __name__ == "__main__":
-    mag=rmag(3,1,1e6,0,0,0,[0,0,1])
-    for i in range(4,8,1):
-        print(i,mag.printb(i,0,1,[0,1,-1]))
+    mag=rmag(2,2,1150000,0,0,0,[0,0,1])
+    for i in range(2,8,1):
+        print(i,mag.printb(0,0,i,[0,0,-1]))

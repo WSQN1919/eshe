@@ -318,6 +318,7 @@ def run():
     )
 
     frames = []
+    print("\n逐帧霍尔读数（G）：")
     for step in range(30):
         magnet = matrix.mags[target_index]
         magnet.mz -= 0.1
@@ -329,6 +330,27 @@ def run():
             Add=True,
         )
         frames.append((step + 1, position, readings))
+        print(
+            "Step {:02d}/30 | 磁铁位置 (x, y, z) / mm: "
+            "({:.4g}, {:.4g}, {:.4g})".format(
+                step + 1, position[0], position[1], position[2]
+            )
+        )
+        reading_grid = np.asarray(
+            [np.nan if value is None else value for value in readings],
+            dtype=float,
+        ).reshape(hall_size, hall_size)
+        for row in reading_grid:
+            print(
+                "  " + " ".join(
+                    "{:>10}".format(
+                        "{:.4g}".format(value)
+                        if np.isfinite(value)
+                        else "OVER"
+                    )
+                    for value in row
+                )
+            )
 
     finite_values = [
         value

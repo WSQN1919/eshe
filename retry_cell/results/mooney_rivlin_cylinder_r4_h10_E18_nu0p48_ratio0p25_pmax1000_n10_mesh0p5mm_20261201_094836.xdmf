@@ -1,0 +1,23 @@
+<?xml version="1.0"?>
+<!DOCTYPE Xdmf SYSTEM "Xdmf.dtd" []>
+<Xdmf Version="3.0" xmlns:xi="https://www.w3.org/2001/XInclude">
+  <Domain>
+    <Grid Name="mesh" GridType="Uniform">
+      <Topology TopologyType="Tetrahedron" NumberOfElements="19345" NodesPerElement="4">
+        <DataItem Dimensions="19345 4" NumberType="Int" Format="HDF">mooney_rivlin_cylinder_r4_h10_E18_nu0p48_ratio0p25_pmax1000_n10_mesh0p5mm_20261201_094836.h5:/Mesh/mesh/topology</DataItem>
+      </Topology>
+      <Geometry GeometryType="XYZ">
+        <DataItem Dimensions="4009 3" Format="HDF">mooney_rivlin_cylinder_r4_h10_E18_nu0p48_ratio0p25_pmax1000_n10_mesh0p5mm_20261201_094836.h5:/Mesh/mesh/geometry</DataItem>
+      </Geometry>
+    </Grid>
+    <Grid Name="cell_tags" GridType="Uniform">
+      <xi:include xpointer="xpointer(/Xdmf/Domain/Grid/Geometry)" />
+      <Topology TopologyType="Tetrahedron" NumberOfElements="19345" NodesPerElement="4">
+        <DataItem Dimensions="19345 4" NumberType="Int" Format="HDF">mooney_rivlin_cylinder_r4_h10_E18_nu0p48_ratio0p25_pmax1000_n10_mesh0p5mm_20261201_094836.h5:/MeshTags/cell_tags/topology</DataItem>
+      </Topology>
+      <Attribute Name="cell_tags" AttributeType="Scalar" Center="Cell">
+        <DataItem Dimensions="19345 1" Format="HDF">mooney_rivlin_cylinder_r4_h10_E18_nu0p48_ratio0p25_pmax1000_n10_mesh0p5mm_20261201_094836.h5:/MeshTags/cell_tags/Values</DataItem>
+      </Attribute>
+    </Grid>
+  </Domain>
+</Xdmf>

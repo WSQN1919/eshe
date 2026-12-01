@@ -1,0 +1,311 @@
+<?xml version="1.0"?>
+<!DOCTYPE Xdmf SYSTEM "Xdmf.dtd" []>
+<Xdmf Version="3.0" xmlns:xi="https://www.w3.org/2001/XInclude">
+  <Domain>
+    <Grid Name="mesh" GridType="Uniform">
+      <Topology TopologyType="Tetrahedron" NumberOfElements="19345" NodesPerElement="4">
+        <DataItem Dimensions="19345 4" NumberType="Int" Format="HDF">mooney_rivlin_cylinder_r4_h10_E7_nu0p47_ratio0p25_pmax0p1_n10_mesh0p5mm_20261201_092225.h5:/Mesh/mesh/topology</DataItem>
+      </Topology>
+      <Geometry GeometryType="XYZ">
+        <DataItem Dimensions="4009 3" Format="HDF">mooney_rivlin_cylinder_r4_h10_E7_nu0p47_ratio0p25_pmax0p1_n10_mesh0p5mm_20261201_092225.h5:/Mesh/mesh/geometry</DataItem>
+      </Geometry>
+    </Grid>
+    <Grid Name="cell_tags" GridType="Uniform">
+      <xi:include xpointer="xpointer(/Xdmf/Domain/Grid/Geometry)" />
+      <Topology TopologyType="Tetrahedron" NumberOfElements="19345" NodesPerElement="4">
+        <DataItem Dimensions="19345 4" NumberType="Int" Format="HDF">mooney_rivlin_cylinder_r4_h10_E7_nu0p47_ratio0p25_pmax0p1_n10_mesh0p5mm_20261201_092225.h5:/MeshTags/cell_tags/topology</DataItem>
+      </Topology>
+      <Attribute Name="cell_tags" AttributeType="Scalar" Center="Cell">
+        <DataItem Dimensions="19345 1" Format="HDF">mooney_rivlin_cylinder_r4_h10_E7_nu0p47_ratio0p25_pmax0p1_n10_mesh0p5mm_20261201_092225.h5:/MeshTags/cell_tags/Values</DataItem>
+      </Attribute>
+    </Grid>
+    <Grid Name="displacement" GridType="Collection" CollectionType="Temporal">
+      <Grid Name="displacement" GridType="Uniform">
+        <xi:include xpointer="xpointer(/Xdmf/Domain/Grid[@GridType='Uniform'][1]/*[self::Topology or self::Geometry])" />
+        <Time Value="0.01" />
+        <Attribute Name="displacement" AttributeType="Vector" Center="Node">
+          <DataItem Dimensions="4009 3" Format="HDF">mooney_rivlin_cylinder_r4_h10_E7_nu0p47_ratio0p25_pmax0p1_n10_mesh0p5mm_20261201_092225.h5:/Function/displacement/0_01</DataItem>
+        </Attribute>
+      </Grid>
+      <Grid Name="displacement" GridType="Uniform">
+        <xi:include xpointer="xpointer(/Xdmf/Domain/Grid[@GridType='Uniform'][1]/*[self::Topology or self::Geometry])" />
+        <Time Value="0.02" />
+        <Attribute Name="displacement" AttributeType="Vector" Center="Node">
+          <DataItem Dimensions="4009 3" Format="HDF">mooney_rivlin_cylinder_r4_h10_E7_nu0p47_ratio0p25_pmax0p1_n10_mesh0p5mm_20261201_092225.h5:/Function/displacement/0_02</DataItem>
+        </Attribute>
+      </Grid>
+      <Grid Name="displacement" GridType="Uniform">
+        <xi:include xpointer="xpointer(/Xdmf/Domain/Grid[@GridType='Uniform'][1]/*[self::Topology or self::Geometry])" />
+        <Time Value="0.030000000000000006" />
+        <Attribute Name="displacement" AttributeType="Vector" Center="Node">
+          <DataItem Dimensions="4009 3" Format="HDF">mooney_rivlin_cylinder_r4_h10_E7_nu0p47_ratio0p25_pmax0p1_n10_mesh0p5mm_20261201_092225.h5:/Function/displacement/0_030000000000000006</DataItem>
+        </Attribute>
+      </Grid>
+      <Grid Name="displacement" GridType="Uniform">
+        <xi:include xpointer="xpointer(/Xdmf/Domain/Grid[@GridType='Uniform'][1]/*[self::Topology or self::Geometry])" />
+        <Time Value="0.040000000000000001" />
+        <Attribute Name="displacement" AttributeType="Vector" Center="Node">
+          <DataItem Dimensions="4009 3" Format="HDF">mooney_rivlin_cylinder_r4_h10_E7_nu0p47_ratio0p25_pmax0p1_n10_mesh0p5mm_20261201_092225.h5:/Function/displacement/0_040000000000000001</DataItem>
+        </Attribute>
+      </Grid>
+      <Grid Name="displacement" GridType="Uniform">
+        <xi:include xpointer="xpointer(/Xdmf/Domain/Grid[@GridType='Uniform'][1]/*[self::Topology or self::Geometry])" />
+        <Time Value="0.050000000000000003" />
+        <Attribute Name="displacement" AttributeType="Vector" Center="Node">
+          <DataItem Dimensions="4009 3" Format="HDF">mooney_rivlin_cylinder_r4_h10_E7_nu0p47_ratio0p25_pmax0p1_n10_mesh0p5mm_20261201_092225.h5:/Function/displacement/0_050000000000000003</DataItem>
+        </Attribute>
+      </Grid>
+      <Grid Name="displacement" GridType="Uniform">
+        <xi:include xpointer="xpointer(/Xdmf/Domain/Grid[@GridType='Uniform'][1]/*[self::Topology or self::Geometry])" />
+        <Time Value="0.060000000000000012" />
+        <Attribute Name="displacement" AttributeType="Vector" Center="Node">
+          <DataItem Dimensions="4009 3" Format="HDF">mooney_rivlin_cylinder_r4_h10_E7_nu0p47_ratio0p25_pmax0p1_n10_mesh0p5mm_20261201_092225.h5:/Function/displacement/0_060000000000000012</DataItem>
+        </Attribute>
+      </Grid>
+      <Grid Name="displacement" GridType="Uniform">
+        <xi:include xpointer="xpointer(/Xdmf/Domain/Grid[@GridType='Uniform'][1]/*[self::Topology or self::Geometry])" />
+        <Time Value="0.070000000000000007" />
+        <Attribute Name="displacement" AttributeType="Vector" Center="Node">
+          <DataItem Dimensions="4009 3" Format="HDF">mooney_rivlin_cylinder_r4_h10_E7_nu0p47_ratio0p25_pmax0p1_n10_mesh0p5mm_20261201_092225.h5:/Function/displacement/0_070000000000000007</DataItem>
+        </Attribute>
+      </Grid>
+      <Grid Name="displacement" GridType="Uniform">
+        <xi:include xpointer="xpointer(/Xdmf/Domain/Grid[@GridType='Uniform'][1]/*[self::Topology or self::Geometry])" />
+        <Time Value="0.080000000000000002" />
+        <Attribute Name="displacement" AttributeType="Vector" Center="Node">
+          <DataItem Dimensions="4009 3" Format="HDF">mooney_rivlin_cylinder_r4_h10_E7_nu0p47_ratio0p25_pmax0p1_n10_mesh0p5mm_20261201_092225.h5:/Function/displacement/0_080000000000000002</DataItem>
+        </Attribute>
+      </Grid>
+      <Grid Name="displacement" GridType="Uniform">
+        <xi:include xpointer="xpointer(/Xdmf/Domain/Grid[@GridType='Uniform'][1]/*[self::Topology or self::Geometry])" />
+        <Time Value="0.089999999999999997" />
+        <Attribute Name="displacement" AttributeType="Vector" Center="Node">
+          <DataItem Dimensions="4009 3" Format="HDF">mooney_rivlin_cylinder_r4_h10_E7_nu0p47_ratio0p25_pmax0p1_n10_mesh0p5mm_20261201_092225.h5:/Function/displacement/0_089999999999999997</DataItem>
+        </Attribute>
+      </Grid>
+      <Grid Name="displacement" GridType="Uniform">
+        <xi:include xpointer="xpointer(/Xdmf/Domain/Grid[@GridType='Uniform'][1]/*[self::Topology or self::Geometry])" />
+        <Time Value="0.10000000000000001" />
+        <Attribute Name="displacement" AttributeType="Vector" Center="Node">
+          <DataItem Dimensions="4009 3" Format="HDF">mooney_rivlin_cylinder_r4_h10_E7_nu0p47_ratio0p25_pmax0p1_n10_mesh0p5mm_20261201_092225.h5:/Function/displacement/0_10000000000000001</DataItem>
+        </Attribute>
+      </Grid>
+    </Grid>
+    <Grid Name="hydrostatic_pressure_MPa" GridType="Collection" CollectionType="Temporal">
+      <Grid Name="hydrostatic_pressure_MPa" GridType="Uniform">
+        <xi:include xpointer="xpointer(/Xdmf/Domain/Grid[@GridType='Uniform'][1]/*[self::Topology or self::Geometry])" />
+        <Time Value="0.01" />
+        <Attribute Name="hydrostatic_pressure_MPa" AttributeType="Scalar" Center="Node">
+          <DataItem Dimensions="4009 1" Format="HDF">mooney_rivlin_cylinder_r4_h10_E7_nu0p47_ratio0p25_pmax0p1_n10_mesh0p5mm_20261201_092225.h5:/Function/hydrostatic_pressure_MPa/0_01</DataItem>
+        </Attribute>
+      </Grid>
+      <Grid Name="hydrostatic_pressure_MPa" GridType="Uniform">
+        <xi:include xpointer="xpointer(/Xdmf/Domain/Grid[@GridType='Uniform'][1]/*[self::Topology or self::Geometry])" />
+        <Time Value="0.02" />
+        <Attribute Name="hydrostatic_pressure_MPa" AttributeType="Scalar" Center="Node">
+          <DataItem Dimensions="4009 1" Format="HDF">mooney_rivlin_cylinder_r4_h10_E7_nu0p47_ratio0p25_pmax0p1_n10_mesh0p5mm_20261201_092225.h5:/Function/hydrostatic_pressure_MPa/0_02</DataItem>
+        </Attribute>
+      </Grid>
+      <Grid Name="hydrostatic_pressure_MPa" GridType="Uniform">
+        <xi:include xpointer="xpointer(/Xdmf/Domain/Grid[@GridType='Uniform'][1]/*[self::Topology or self::Geometry])" />
+        <Time Value="0.030000000000000006" />
+        <Attribute Name="hydrostatic_pressure_MPa" AttributeType="Scalar" Center="Node">
+          <DataItem Dimensions="4009 1" Format="HDF">mooney_rivlin_cylinder_r4_h10_E7_nu0p47_ratio0p25_pmax0p1_n10_mesh0p5mm_20261201_092225.h5:/Function/hydrostatic_pressure_MPa/0_030000000000000006</DataItem>
+        </Attribute>
+      </Grid>
+      <Grid Name="hydrostatic_pressure_MPa" GridType="Uniform">
+        <xi:include xpointer="xpointer(/Xdmf/Domain/Grid[@GridType='Uniform'][1]/*[self::Topology or self::Geometry])" />
+        <Time Value="0.040000000000000001" />
+        <Attribute Name="hydrostatic_pressure_MPa" AttributeType="Scalar" Center="Node">
+          <DataItem Dimensions="4009 1" Format="HDF">mooney_rivlin_cylinder_r4_h10_E7_nu0p47_ratio0p25_pmax0p1_n10_mesh0p5mm_20261201_092225.h5:/Function/hydrostatic_pressure_MPa/0_040000000000000001</DataItem>
+        </Attribute>
+      </Grid>
+      <Grid Name="hydrostatic_pressure_MPa" GridType="Uniform">
+        <xi:include xpointer="xpointer(/Xdmf/Domain/Grid[@GridType='Uniform'][1]/*[self::Topology or self::Geometry])" />
+        <Time Value="0.050000000000000003" />
+        <Attribute Name="hydrostatic_pressure_MPa" AttributeType="Scalar" Center="Node">
+          <DataItem Dimensions="4009 1" Format="HDF">mooney_rivlin_cylinder_r4_h10_E7_nu0p47_ratio0p25_pmax0p1_n10_mesh0p5mm_20261201_092225.h5:/Function/hydrostatic_pressure_MPa/0_050000000000000003</DataItem>
+        </Attribute>
+      </Grid>
+      <Grid Name="hydrostatic_pressure_MPa" GridType="Uniform">
+        <xi:include xpointer="xpointer(/Xdmf/Domain/Grid[@GridType='Uniform'][1]/*[self::Topology or self::Geometry])" />
+        <Time Value="0.060000000000000012" />
+        <Attribute Name="hydrostatic_pressure_MPa" AttributeType="Scalar" Center="Node">
+          <DataItem Dimensions="4009 1" Format="HDF">mooney_rivlin_cylinder_r4_h10_E7_nu0p47_ratio0p25_pmax0p1_n10_mesh0p5mm_20261201_092225.h5:/Function/hydrostatic_pressure_MPa/0_060000000000000012</DataItem>
+        </Attribute>
+      </Grid>
+      <Grid Name="hydrostatic_pressure_MPa" GridType="Uniform">
+        <xi:include xpointer="xpointer(/Xdmf/Domain/Grid[@GridType='Uniform'][1]/*[self::Topology or self::Geometry])" />
+        <Time Value="0.070000000000000007" />
+        <Attribute Name="hydrostatic_pressure_MPa" AttributeType="Scalar" Center="Node">
+          <DataItem Dimensions="4009 1" Format="HDF">mooney_rivlin_cylinder_r4_h10_E7_nu0p47_ratio0p25_pmax0p1_n10_mesh0p5mm_20261201_092225.h5:/Function/hydrostatic_pressure_MPa/0_070000000000000007</DataItem>
+        </Attribute>
+      </Grid>
+      <Grid Name="hydrostatic_pressure_MPa" GridType="Uniform">
+        <xi:include xpointer="xpointer(/Xdmf/Domain/Grid[@GridType='Uniform'][1]/*[self::Topology or self::Geometry])" />
+        <Time Value="0.080000000000000002" />
+        <Attribute Name="hydrostatic_pressure_MPa" AttributeType="Scalar" Center="Node">
+          <DataItem Dimensions="4009 1" Format="HDF">mooney_rivlin_cylinder_r4_h10_E7_nu0p47_ratio0p25_pmax0p1_n10_mesh0p5mm_20261201_092225.h5:/Function/hydrostatic_pressure_MPa/0_080000000000000002</DataItem>
+        </Attribute>
+      </Grid>
+      <Grid Name="hydrostatic_pressure_MPa" GridType="Uniform">
+        <xi:include xpointer="xpointer(/Xdmf/Domain/Grid[@GridType='Uniform'][1]/*[self::Topology or self::Geometry])" />
+        <Time Value="0.089999999999999997" />
+        <Attribute Name="hydrostatic_pressure_MPa" AttributeType="Scalar" Center="Node">
+          <DataItem Dimensions="4009 1" Format="HDF">mooney_rivlin_cylinder_r4_h10_E7_nu0p47_ratio0p25_pmax0p1_n10_mesh0p5mm_20261201_092225.h5:/Function/hydrostatic_pressure_MPa/0_089999999999999997</DataItem>
+        </Attribute>
+      </Grid>
+      <Grid Name="hydrostatic_pressure_MPa" GridType="Uniform">
+        <xi:include xpointer="xpointer(/Xdmf/Domain/Grid[@GridType='Uniform'][1]/*[self::Topology or self::Geometry])" />
+        <Time Value="0.10000000000000001" />
+        <Attribute Name="hydrostatic_pressure_MPa" AttributeType="Scalar" Center="Node">
+          <DataItem Dimensions="4009 1" Format="HDF">mooney_rivlin_cylinder_r4_h10_E7_nu0p47_ratio0p25_pmax0p1_n10_mesh0p5mm_20261201_092225.h5:/Function/hydrostatic_pressure_MPa/0_10000000000000001</DataItem>
+        </Attribute>
+      </Grid>
+    </Grid>
+    <Grid Name="log_volume_strain" GridType="Collection" CollectionType="Temporal">
+      <Grid Name="log_volume_strain" GridType="Uniform">
+        <xi:include xpointer="xpointer(/Xdmf/Domain/Grid[@GridType='Uniform'][1]/*[self::Topology or self::Geometry])" />
+        <Time Value="0.01" />
+        <Attribute Name="log_volume_strain" AttributeType="Scalar" Center="Node">
+          <DataItem Dimensions="4009 1" Format="HDF">mooney_rivlin_cylinder_r4_h10_E7_nu0p47_ratio0p25_pmax0p1_n10_mesh0p5mm_20261201_092225.h5:/Function/log_volume_strain/0_01</DataItem>
+        </Attribute>
+      </Grid>
+      <Grid Name="log_volume_strain" GridType="Uniform">
+        <xi:include xpointer="xpointer(/Xdmf/Domain/Grid[@GridType='Uniform'][1]/*[self::Topology or self::Geometry])" />
+        <Time Value="0.02" />
+        <Attribute Name="log_volume_strain" AttributeType="Scalar" Center="Node">
+          <DataItem Dimensions="4009 1" Format="HDF">mooney_rivlin_cylinder_r4_h10_E7_nu0p47_ratio0p25_pmax0p1_n10_mesh0p5mm_20261201_092225.h5:/Function/log_volume_strain/0_02</DataItem>
+        </Attribute>
+      </Grid>
+      <Grid Name="log_volume_strain" GridType="Uniform">
+        <xi:include xpointer="xpointer(/Xdmf/Domain/Grid[@GridType='Uniform'][1]/*[self::Topology or self::Geometry])" />
+        <Time Value="0.030000000000000006" />
+        <Attribute Name="log_volume_strain" AttributeType="Scalar" Center="Node">
+          <DataItem Dimensions="4009 1" Format="HDF">mooney_rivlin_cylinder_r4_h10_E7_nu0p47_ratio0p25_pmax0p1_n10_mesh0p5mm_20261201_092225.h5:/Function/log_volume_strain/0_030000000000000006</DataItem>
+        </Attribute>
+      </Grid>
+      <Grid Name="log_volume_strain" GridType="Uniform">
+        <xi:include xpointer="xpointer(/Xdmf/Domain/Grid[@GridType='Uniform'][1]/*[self::Topology or self::Geometry])" />
+        <Time Value="0.040000000000000001" />
+        <Attribute Name="log_volume_strain" AttributeType="Scalar" Center="Node">
+          <DataItem Dimensions="4009 1" Format="HDF">mooney_rivlin_cylinder_r4_h10_E7_nu0p47_ratio0p25_pmax0p1_n10_mesh0p5mm_20261201_092225.h5:/Function/log_volume_strain/0_040000000000000001</DataItem>
+        </Attribute>
+      </Grid>
+      <Grid Name="log_volume_strain" GridType="Uniform">
+        <xi:include xpointer="xpointer(/Xdmf/Domain/Grid[@GridType='Uniform'][1]/*[self::Topology or self::Geometry])" />
+        <Time Value="0.050000000000000003" />
+        <Attribute Name="log_volume_strain" AttributeType="Scalar" Center="Node">
+          <DataItem Dimensions="4009 1" Format="HDF">mooney_rivlin_cylinder_r4_h10_E7_nu0p47_ratio0p25_pmax0p1_n10_mesh0p5mm_20261201_092225.h5:/Function/log_volume_strain/0_050000000000000003</DataItem>
+        </Attribute>
+      </Grid>
+      <Grid Name="log_volume_strain" GridType="Uniform">
+        <xi:include xpointer="xpointer(/Xdmf/Domain/Grid[@GridType='Uniform'][1]/*[self::Topology or self::Geometry])" />
+        <Time Value="0.060000000000000012" />
+        <Attribute Name="log_volume_strain" AttributeType="Scalar" Center="Node">
+          <DataItem Dimensions="4009 1" Format="HDF">mooney_rivlin_cylinder_r4_h10_E7_nu0p47_ratio0p25_pmax0p1_n10_mesh0p5mm_20261201_092225.h5:/Function/log_volume_strain/0_060000000000000012</DataItem>
+        </Attribute>
+      </Grid>
+      <Grid Name="log_volume_strain" GridType="Uniform">
+        <xi:include xpointer="xpointer(/Xdmf/Domain/Grid[@GridType='Uniform'][1]/*[self::Topology or self::Geometry])" />
+        <Time Value="0.070000000000000007" />
+        <Attribute Name="log_volume_strain" AttributeType="Scalar" Center="Node">
+          <DataItem Dimensions="4009 1" Format="HDF">mooney_rivlin_cylinder_r4_h10_E7_nu0p47_ratio0p25_pmax0p1_n10_mesh0p5mm_20261201_092225.h5:/Function/log_volume_strain/0_070000000000000007</DataItem>
+        </Attribute>
+      </Grid>
+      <Grid Name="log_volume_strain" GridType="Uniform">
+        <xi:include xpointer="xpointer(/Xdmf/Domain/Grid[@GridType='Uniform'][1]/*[self::Topology or self::Geometry])" />
+        <Time Value="0.080000000000000002" />
+        <Attribute Name="log_volume_strain" AttributeType="Scalar" Center="Node">
+          <DataItem Dimensions="4009 1" Format="HDF">mooney_rivlin_cylinder_r4_h10_E7_nu0p47_ratio0p25_pmax0p1_n10_mesh0p5mm_20261201_092225.h5:/Function/log_volume_strain/0_080000000000000002</DataItem>
+        </Attribute>
+      </Grid>
+      <Grid Name="log_volume_strain" GridType="Uniform">
+        <xi:include xpointer="xpointer(/Xdmf/Domain/Grid[@GridType='Uniform'][1]/*[self::Topology or self::Geometry])" />
+        <Time Value="0.089999999999999997" />
+        <Attribute Name="log_volume_strain" AttributeType="Scalar" Center="Node">
+          <DataItem Dimensions="4009 1" Format="HDF">mooney_rivlin_cylinder_r4_h10_E7_nu0p47_ratio0p25_pmax0p1_n10_mesh0p5mm_20261201_092225.h5:/Function/log_volume_strain/0_089999999999999997</DataItem>
+        </Attribute>
+      </Grid>
+      <Grid Name="log_volume_strain" GridType="Uniform">
+        <xi:include xpointer="xpointer(/Xdmf/Domain/Grid[@GridType='Uniform'][1]/*[self::Topology or self::Geometry])" />
+        <Time Value="0.10000000000000001" />
+        <Attribute Name="log_volume_strain" AttributeType="Scalar" Center="Node">
+          <DataItem Dimensions="4009 1" Format="HDF">mooney_rivlin_cylinder_r4_h10_E7_nu0p47_ratio0p25_pmax0p1_n10_mesh0p5mm_20261201_092225.h5:/Function/log_volume_strain/0_10000000000000001</DataItem>
+        </Attribute>
+      </Grid>
+    </Grid>
+    <Grid Name="von_mises_stress_MPa" GridType="Collection" CollectionType="Temporal">
+      <Grid Name="von_mises_stress_MPa" GridType="Uniform">
+        <xi:include xpointer="xpointer(/Xdmf/Domain/Grid[@GridType='Uniform'][1]/*[self::Topology or self::Geometry])" />
+        <Time Value="0.01" />
+        <Attribute Name="von_mises_stress_MPa" AttributeType="Scalar" Center="Node">
+          <DataItem Dimensions="4009 1" Format="HDF">mooney_rivlin_cylinder_r4_h10_E7_nu0p47_ratio0p25_pmax0p1_n10_mesh0p5mm_20261201_092225.h5:/Function/von_mises_stress_MPa/0_01</DataItem>
+        </Attribute>
+      </Grid>
+      <Grid Name="von_mises_stress_MPa" GridType="Uniform">
+        <xi:include xpointer="xpointer(/Xdmf/Domain/Grid[@GridType='Uniform'][1]/*[self::Topology or self::Geometry])" />
+        <Time Value="0.02" />
+        <Attribute Name="von_mises_stress_MPa" AttributeType="Scalar" Center="Node">
+          <DataItem Dimensions="4009 1" Format="HDF">mooney_rivlin_cylinder_r4_h10_E7_nu0p47_ratio0p25_pmax0p1_n10_mesh0p5mm_20261201_092225.h5:/Function/von_mises_stress_MPa/0_02</DataItem>
+        </Attribute>
+      </Grid>
+      <Grid Name="von_mises_stress_MPa" GridType="Uniform">
+        <xi:include xpointer="xpointer(/Xdmf/Domain/Grid[@GridType='Uniform'][1]/*[self::Topology or self::Geometry])" />
+        <Time Value="0.030000000000000006" />
+        <Attribute Name="von_mises_stress_MPa" AttributeType="Scalar" Center="Node">
+          <DataItem Dimensions="4009 1" Format="HDF">mooney_rivlin_cylinder_r4_h10_E7_nu0p47_ratio0p25_pmax0p1_n10_mesh0p5mm_20261201_092225.h5:/Function/von_mises_stress_MPa/0_030000000000000006</DataItem>
+        </Attribute>
+      </Grid>
+      <Grid Name="von_mises_stress_MPa" GridType="Uniform">
+        <xi:include xpointer="xpointer(/Xdmf/Domain/Grid[@GridType='Uniform'][1]/*[self::Topology or self::Geometry])" />
+        <Time Value="0.040000000000000001" />
+        <Attribute Name="von_mises_stress_MPa" AttributeType="Scalar" Center="Node">
+          <DataItem Dimensions="4009 1" Format="HDF">mooney_rivlin_cylinder_r4_h10_E7_nu0p47_ratio0p25_pmax0p1_n10_mesh0p5mm_20261201_092225.h5:/Function/von_mises_stress_MPa/0_040000000000000001</DataItem>
+        </Attribute>
+      </Grid>
+      <Grid Name="von_mises_stress_MPa" GridType="Uniform">
+        <xi:include xpointer="xpointer(/Xdmf/Domain/Grid[@GridType='Uniform'][1]/*[self::Topology or self::Geometry])" />
+        <Time Value="0.050000000000000003" />
+        <Attribute Name="von_mises_stress_MPa" AttributeType="Scalar" Center="Node">
+          <DataItem Dimensions="4009 1" Format="HDF">mooney_rivlin_cylinder_r4_h10_E7_nu0p47_ratio0p25_pmax0p1_n10_mesh0p5mm_20261201_092225.h5:/Function/von_mises_stress_MPa/0_050000000000000003</DataItem>
+        </Attribute>
+      </Grid>
+      <Grid Name="von_mises_stress_MPa" GridType="Uniform">
+        <xi:include xpointer="xpointer(/Xdmf/Domain/Grid[@GridType='Uniform'][1]/*[self::Topology or self::Geometry])" />
+        <Time Value="0.060000000000000012" />
+        <Attribute Name="von_mises_stress_MPa" AttributeType="Scalar" Center="Node">
+          <DataItem Dimensions="4009 1" Format="HDF">mooney_rivlin_cylinder_r4_h10_E7_nu0p47_ratio0p25_pmax0p1_n10_mesh0p5mm_20261201_092225.h5:/Function/von_mises_stress_MPa/0_060000000000000012</DataItem>
+        </Attribute>
+      </Grid>
+      <Grid Name="von_mises_stress_MPa" GridType="Uniform">
+        <xi:include xpointer="xpointer(/Xdmf/Domain/Grid[@GridType='Uniform'][1]/*[self::Topology or self::Geometry])" />
+        <Time Value="0.070000000000000007" />
+        <Attribute Name="von_mises_stress_MPa" AttributeType="Scalar" Center="Node">
+          <DataItem Dimensions="4009 1" Format="HDF">mooney_rivlin_cylinder_r4_h10_E7_nu0p47_ratio0p25_pmax0p1_n10_mesh0p5mm_20261201_092225.h5:/Function/von_mises_stress_MPa/0_070000000000000007</DataItem>
+        </Attribute>
+      </Grid>
+      <Grid Name="von_mises_stress_MPa" GridType="Uniform">
+        <xi:include xpointer="xpointer(/Xdmf/Domain/Grid[@GridType='Uniform'][1]/*[self::Topology or self::Geometry])" />
+        <Time Value="0.080000000000000002" />
+        <Attribute Name="von_mises_stress_MPa" AttributeType="Scalar" Center="Node">
+          <DataItem Dimensions="4009 1" Format="HDF">mooney_rivlin_cylinder_r4_h10_E7_nu0p47_ratio0p25_pmax0p1_n10_mesh0p5mm_20261201_092225.h5:/Function/von_mises_stress_MPa/0_080000000000000002</DataItem>
+        </Attribute>
+      </Grid>
+      <Grid Name="von_mises_stress_MPa" GridType="Uniform">
+        <xi:include xpointer="xpointer(/Xdmf/Domain/Grid[@GridType='Uniform'][1]/*[self::Topology or self::Geometry])" />
+        <Time Value="0.089999999999999997" />
+        <Attribute Name="von_mises_stress_MPa" AttributeType="Scalar" Center="Node">
+          <DataItem Dimensions="4009 1" Format="HDF">mooney_rivlin_cylinder_r4_h10_E7_nu0p47_ratio0p25_pmax0p1_n10_mesh0p5mm_20261201_092225.h5:/Function/von_mises_stress_MPa/0_089999999999999997</DataItem>
+        </Attribute>
+      </Grid>
+      <Grid Name="von_mises_stress_MPa" GridType="Uniform">
+        <xi:include xpointer="xpointer(/Xdmf/Domain/Grid[@GridType='Uniform'][1]/*[self::Topology or self::Geometry])" />
+        <Time Value="0.10000000000000001" />
+        <Attribute Name="von_mises_stress_MPa" AttributeType="Scalar" Center="Node">
+          <DataItem Dimensions="4009 1" Format="HDF">mooney_rivlin_cylinder_r4_h10_E7_nu0p47_ratio0p25_pmax0p1_n10_mesh0p5mm_20261201_092225.h5:/Function/von_mises_stress_MPa/0_10000000000000001</DataItem>
+        </Attribute>
+      </Grid>
+    </Grid>
+  </Domain>
+</Xdmf>
